@@ -15,6 +15,7 @@ Learn more on the [official website](https://www.autonomylife.pro/).
 ## Free practical resources
 
 - [A household information folder you can find when it matters](guides/household-information-folder.md) — a 15-minute offline organization exercise and copyable worksheet. No registration required.
+- [The 10-minute household supplies inventory](guides/household-inventory-worksheet.md) — a practical five-item inventory and shopping-list worksheet. No registration required.
 
 ## About this repository
 
