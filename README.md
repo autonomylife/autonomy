@@ -1,1 +1,21 @@
-# autonomy
+# AUTONOMY — Your Home Assistant
+
+AUTONOMY brings household management and preparedness together in one place. It helps people understand their home's needs, prepare for everyday disruptions, and organize practical tasks.
+
+## Explore AUTONOMY
+
+- **Everyday Life** — household supplies, shopping and everyday organization.
+- **Property Management** — documents, expenses and property information.
+- **Family & Safety** — household readiness and safety planning.
+- **Engineering Systems** — practical household infrastructure and calculations.
+- **ariX** — a personal assistant for navigating tools and reference information.
+
+Learn more on the [official website](https://www.autonomylife.pro/).
+
+## About this repository
+
+This is the public product information and feedback repository. It does not contain the Android or website source code. No license to the application source is granted here.
+
+For product feedback, use GitHub Issues. Please do not include passwords, personal household records, access codes, addresses or other sensitive information in public reports.
+
+Security or privacy concerns should be sent privately to [autonomy.global.contact@gmail.com](mailto:autonomy.global.contact@gmail.com). Do not publish security vulnerabilities in public issues.
