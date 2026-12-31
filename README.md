@@ -12,6 +12,10 @@ AUTONOMY brings household management and preparedness together in one place. It 
 
 Learn more on the [official website](https://www.autonomylife.pro/).
 
+## Free practical resources
+
+- [A household information folder you can find when it matters](guides/household-information-folder.md) — a 15-minute offline organization exercise and copyable worksheet. No registration required.
+
 ## About this repository
 
 This is the public product information and feedback repository. It does not contain the Android or website source code. No license to the application source is granted here.
