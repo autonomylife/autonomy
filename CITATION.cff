@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you reference these public resources, please cite the specific resource and its Git revision where practical."
+title: "AUTONOMY OPEN: Household readiness tools and practical guides"
+authors:
+  - name: AUTONOMY OPEN
+repository-code: "https://github.com/autonomylife/autonomy"
+url: "https://github.com/autonomylife/autonomy"
+abstract: "Standalone household organization worksheets and an offline portable power runtime estimator. The AUTONOMY application source is not included."
+keywords:
+  - household management
+  - household readiness
+  - home inventory
+  - offline tools
+  - battery runtime

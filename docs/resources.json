@@ -1,0 +1,56 @@
+{
+  "name": "AUTONOMY OPEN",
+  "publisher": "AUTONOMY OPEN",
+  "repository": "https://github.com/autonomylife/autonomy",
+  "official_product_website": "https://www.autonomylife.pro/",
+  "language": "en",
+  "updated": "2027-01-01",
+  "scope": "Standalone public resources; does not include or license the closed application.",
+  "resources": [
+    {
+      "id": "household-information-folder",
+      "title": "A household information folder you can find when it matters",
+      "description": "A 15-minute exercise for appliance manuals, records and follow-up tasks.",
+      "type": "Guide",
+      "source_url": "https://github.com/autonomylife/autonomy/blob/main/guides/household-information-folder.md",
+      "format": "Markdown",
+      "access": "Free; no account needed",
+      "language": "en"
+    },
+    {
+      "id": "household-inventory-worksheet",
+      "title": "The 10-minute household supplies inventory",
+      "description": "A five-item worksheet for quantities, storage locations and shopping tasks.",
+      "type": "Guide",
+      "source_url": "https://github.com/autonomylife/autonomy/blob/main/guides/household-inventory-worksheet.md",
+      "format": "Markdown",
+      "access": "Free; no account needed",
+      "language": "en"
+    },
+    {
+      "id": "household-readiness-review",
+      "title": "A one-page household readiness review",
+      "description": "A non-scored review of information gaps, with a blank CSV worksheet.",
+      "type": "Guide",
+      "source_url": "https://github.com/autonomylife/autonomy/blob/main/guides/household-readiness-review.md",
+      "format": "Markdown",
+      "access": "Free; no account needed",
+      "language": "en",
+      "download_url": "https://github.com/autonomylife/autonomy/blob/main/downloads/household-readiness-review.csv"
+    },
+    {
+      "id": "portable-power-runtime",
+      "title": "Portable Power Runtime Planner",
+      "description": "Estimate battery runtime and target capacity for two average-load plans.",
+      "type": "SoftwareApplication",
+      "source_url": "https://github.com/autonomylife/autonomy/blob/main/tools/power-runtime/README.md",
+      "format": "HTML and Markdown",
+      "access": "Free; no account needed",
+      "language": "en",
+      "tool_url": "https://github.com/autonomylife/autonomy/blob/main/tools/power-runtime/index.html",
+      "license": "MIT (tool folder only)",
+      "version": "0.1.0",
+      "limitations": "Simplified estimate; not a guarantee of backup power or safety."
+    }
+  ]
+}

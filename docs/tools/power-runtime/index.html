@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An offline portable power station runtime estimator for two household load scenarios.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Portable Power Runtime Planner | AUTONOMY OPEN</title>
+<style>
+:root{color-scheme:light;--ink:#172b29;--muted:#51615e;--accent:#17694f;--bg:#f4f7f5;--line:#cbd9d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 48px}header{margin-bottom:20px}.brand{font-size:.78rem;letter-spacing:.14em;color:var(--accent);font-weight:750}
+h1{font-size:clamp(1.85rem,4vw,2.7rem);line-height:1.13;margin:10px 0 8px}h2{font-size:1.16rem;margin:0 0 12px}
+p{margin:0 0 12px}.muted,small{color:var(--muted)}section{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}label{display:block;font-size:.86rem;font-weight:650}input{width:100%;margin-top:5px;border:1px solid #899e92;border-radius:8px;padding:9px 10px;font:inherit;color:var(--ink);min-width:0;background:#fff}
+input:focus,button:focus{outline:3px solid #9ed5bd;outline-offset:2px}.devices{display:grid;gap:12px}
+.device{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:12px}
+button{border:1px solid var(--accent);background:white;color:var(--accent);font:inherit;font-weight:650;border-radius:9px;padding:9px 13px;cursor:pointer}
+button.primary{background:var(--accent);color:white}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result{border-radius:12px;background:#eff6f1;padding:16px}
+.number{font-size:2rem;font-weight:750;line-height:1.2;color:var(--accent);overflow-wrap:anywhere}.sub{color:var(--muted);font-size:.9rem;margin-top:6px}
+#notice{color:#8e301b;font-weight:600;white-space:pre-line}#notice:empty{display:none}.foot{margin-top:18px;font-size:.86rem;color:var(--muted)}
+@media(max-width:680px){.grid{grid-template-columns:1fr 1fr}.device{grid-template-columns:1fr 1fr}.device label:first-child{grid-column:1/-1}.results{grid-template-columns:1fr}section{padding:16px}main{padding:20px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">AUTONOMY OPEN</div><h1>Portable Power Runtime Planner</h1><p class="muted">Estimate how long a battery can support two different household load plans. Runs entirely on your device.</p></header>
+<section aria-labelledby="battery-heading"><h2 id="battery-heading">Battery and planning assumptions</h2>
+<div class="grid">
+<label>Rated capacity (Wh)<input id="capacity" type="number" min="0.01" step="any" value="500" required></label>
+<label>Usable capacity (%)<input id="usable" type="number" min="0" max="100" step="any" value="80" required></label>
+<label>Conversion efficiency (%)<input id="efficiency" type="number" min="0.01" max="100" step="any" value="90" required></label>
+<label>Target runtime (h)<input id="target" type="number" min="0.01" step="any" value="8" required></label>
+</div><p class="muted"><small>Example assumptions only. Replace with measured or manufacturer-provided values. If capacity is already usable output energy, use 100% for both factors to avoid double-counting losses.</small></p></section>
+<section aria-labelledby="load-heading"><h2 id="load-heading">Devices and average use</h2><p class="muted"><small>Enter running watts for each device and the percentage of time it runs in each scenario. One row can represent several identical devices using their combined watts.</small></p>
+<div id="devices" class="devices"></div>
+<div class="actions"><button id="add" type="button">+ Add device</button><button id="reset" type="button">Reset example</button></div>
+</section>
+<section aria-labelledby="results-heading"><h2 id="results-heading">Estimated runtime</h2><p id="notice" role="status" aria-live="polite"></p><div id="results" class="results" aria-live="polite"><div class="result"><p>Plan A</p><div class="number" id="runtimeA">—</div><div class="sub" id="detailsA"></div></div><div class="result"><p>Plan B</p><div class="number" id="runtimeB">—</div><div class="sub" id="detailsB"></div></div></div><div class="actions"><button id="save" type="button" class="primary">Save results as text</button></div></section>
+<section><h2>How the estimate works</h2><p>Output energy (Wh) = rated capacity × usable fraction × conversion efficiency.</p><p>Average load (W) = sum of running watts × duty fraction. Runtime (h) = output energy ÷ average load. Required rated capacity (Wh) = target hours × average load ÷ both fractions.</p><p class="muted"><small>This is a simplified planning estimate, not electrical or emergency safety advice. It does not check surge power, inverter limits, standby losses, temperature, battery condition, or changing usage. Verify compatibility, limits and actual runtime with device manufacturers and measurements. Do not rely on this estimate for life-support or other critical equipment.</small></p></section>
+<footer class="foot">Created for AUTONOMY OPEN · Version 0.1.0 · No telemetry, accounts, network calls or persistent storage. Text export is generated only when you choose to save it.</footer>
+</main>
+<script id="math">
+"use strict";
+function estimate(capacity, usable, efficiency, target, devices) {
+  function range(value,min,max,label) {
+    if(typeof value !== "number" || !Number.isFinite(value) || value<min || value>max) throw new RangeError(label);
+  }
+  range(capacity,0.01,1e12,"Enter a positive capacity.");
+  range(usable,0,100,"Usable capacity must be 0–100%.");
+  range(efficiency,0.01,100,"Efficiency must be positive and at most 100%.");
+  range(target,0.01,1e8,"Enter a positive target.");
+  const factor=usable/100*efficiency/100;
+  const energy=capacity*factor;
+  const load={a:0,b:0};
+  for(const d of devices) {
+    range(d.watts,0,1e9,"Device watts must be non-negative.");
+    range(d.a,0,100,"Plan A duty must be 0–100%.");
+    range(d.b,0,100,"Plan B duty must be 0–100%.");
+    load.a+=d.watts*d.a/100;
+    load.b+=d.watts*d.b/100;
+  }
+  function scenario(watts) {
+    return {watts, hours:watts===0?null:energy/watts, required:factor===0?(watts===0?0:null):target*watts/factor, meets:watts===0?null:energy>=target*watts};
+  }
+  return {energy,target,a:scenario(load.a),b:scenario(load.b)};
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const examples=[{name:"Wi-Fi router",watts:10,a:100,b:100},{name:"LED light",watts:10,a:100,b:50},{name:"Laptop",watts:50,a:50,b:20}];
+function addDevice(d={name:"",watts:0,a:100,b:50}) {
+  const row=document.createElement("div");row.className="device";
+  for(const [key,label,value] of [["name","Device",d.name],["watts","Running watts",d.watts],["a","Plan A duty (%)",d.a],["b","Plan B duty (%)",d.b]]) {
+    const l=document.createElement("label");l.textContent=label;
+    const i=document.createElement("input");i.dataset.key=key;i.value=value;
+    if(key!=="name"){i.type="number";i.min="0";i.step="any";i.required=true;if(key!=="watts")i.max="100";}
+    else{i.type="text";i.maxLength=80;i.placeholder="Device name";}
+    l.append(i);row.append(l);
+  }
+  const b=document.createElement("button");b.type="button";b.textContent="Remove";b.setAttribute("aria-label","Remove device");b.addEventListener("click",()=>{row.remove();calculate()});row.append(b);
+  $("devices").append(row);
+}
+function getDevices(){return Array.from($("devices").children).map(row=>{const val=k=>row.querySelector('[data-key="'+k+'"]');return{name:val("name").value,watts:val("watts").valueAsNumber,a:val("a").valueAsNumber,b:val("b").valueAsNumber}})}
+const fmt=n=>n===null?"—":new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(n);
+let latest=null;
+function calculate(){
+  try{
+    latest=estimate(...["capacity","usable","efficiency","target"].map(id=>$(id).valueAsNumber),getDevices());
+    $("notice").textContent=latest.energy===0?"Estimated usable output energy is zero.":"";
+    for(const k of ["a","b"]){
+      const s=latest[k],label=k.toUpperCase();
+      $("runtime"+label).textContent=s.hours===null?"No load":fmt(s.hours)+" h";
+      $("details"+label).textContent=fmt(s.watts)+" W average · "+fmt(latest.energy)+" Wh output"+(s.meets!==null?" · "+(s.meets?"Target met":"Below target"):"")+" · Rated capacity for target: "+(s.required===null?"unavailable":fmt(s.required)+" Wh");
+    }
+    $("save").disabled=false;
+  }catch(e){
+    latest=null;$("notice").textContent=e.message;
+    for(const k of ["A","B"]){$("runtime"+k).textContent="—";$("details"+k).textContent="";}
+    $("save").disabled=true;
+  }
+}
+function reset(){for(const [id,value] of Object.entries({capacity:500,usable:80,efficiency:90,target:8}))$(id).value=value;$("devices").replaceChildren();examples.forEach(d=>addDevice(d));calculate();}
+$("add").addEventListener("click",()=>{addDevice();calculate()});$("reset").addEventListener("click",reset);
+document.addEventListener("input",e=>{if(e.target instanceof HTMLInputElement)calculate()});
+$("save").addEventListener("click",()=>{
+  if(!latest)return;
+  const lines=["AUTONOMY OPEN — Portable Power Runtime Planner v0.1.0","Planning assumptions: "+["capacity","usable","efficiency","target"].map(id=>id+"="+$(id).value).join(", "),"Output energy: "+fmt(latest.energy)+" Wh",...getDevices().map(d=>JSON.stringify(d)),...["a","b"].map(k=>"Plan "+k.toUpperCase()+": "+JSON.stringify(latest[k])),"Simplified planning estimate; verify device limits and actual runtime. Not for critical equipment."];
+  const a=document.createElement("a");const url=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain"}));a.href=url;a.download="power-runtime-plan.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+reset();
+</script>
+</body></html>

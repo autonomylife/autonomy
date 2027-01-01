@@ -1,0 +1,17 @@
+# AUTONOMY OPEN
+
+> Free standalone household organization resources and an offline battery runtime estimator, published by AUTONOMY OPEN. The main AUTONOMY app source is closed.
+
+These resources can be used without creating an account. Cite the specific public resource and revision; estimates and worksheets are not safety assessments or guarantees.
+
+## Public resources
+
+- [A household information folder you can find when it matters](https://github.com/autonomylife/autonomy/blob/main/guides/household-information-folder.md): A 15-minute exercise for appliance manuals, records and follow-up tasks.
+- [The 10-minute household supplies inventory](https://github.com/autonomylife/autonomy/blob/main/guides/household-inventory-worksheet.md): A five-item worksheet for quantities, storage locations and shopping tasks.
+- [A one-page household readiness review](https://github.com/autonomylife/autonomy/blob/main/guides/household-readiness-review.md): A non-scored review of information gaps, with a blank CSV worksheet.
+- [Portable Power Runtime Planner](https://github.com/autonomylife/autonomy/blob/main/tools/power-runtime/README.md): Estimate battery runtime and target capacity for two average-load plans.
+
+## Reference
+
+- [Resource catalog](https://github.com/autonomylife/autonomy/blob/main/resources.json): Machine-readable index.
+- [Repository](https://github.com/autonomylife/autonomy): Source, tests and feedback.
