@@ -1,0 +1,42 @@
+name: Publish AUTONOMY OPEN 0.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-open-0.1.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'autonomylife/autonomy' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_public_resources.py
+      - run: node --test tools/power-runtime/test.cjs
+      - name: Publish public artifacts once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view open-v0.1.0 >/dev/null 2>&1; then
+            echo "Release already exists; no changes made."
+            exit 0
+          fi
+          mkdir -p /tmp/autonomy-open-release
+          cp tools/power-runtime/index.html /tmp/autonomy-open-release/portable-power-runtime-planner.html
+          cp downloads/household-readiness-review.csv /tmp/autonomy-open-release/household-readiness-review.csv
+          cp tools/power-runtime/LICENSE /tmp/autonomy-open-release/power-runtime-LICENSE.txt
+          gh release create open-v0.1.0 \
+            /tmp/autonomy-open-release/portable-power-runtime-planner.html \
+            /tmp/autonomy-open-release/household-readiness-review.csv \
+            /tmp/autonomy-open-release/power-runtime-LICENSE.txt \
+            --target "$GITHUB_SHA" \
+            --title "AUTONOMY OPEN 0.1.0 — Offline household resources" \
+            --notes "Standalone public resources only; not a release of the main AUTONOMY application. Download the HTML calculator and open it locally, or open the blank CSV worksheet privately. The calculator has a tool-specific MIT license. Calculations are estimates, not safety guarantees. No account or network is required to use these files." 
