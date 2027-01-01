@@ -21,6 +21,8 @@ Use these standalone resources to plan battery runtime, keep a home inventory, o
 - [A one-page household readiness review](guides/household-readiness-review.md) — a non-scored 15-minute exercise with a [blank downloadable CSV](downloads/household-readiness-review.csv).
 - [Portable Power Runtime Planner](tools/power-runtime/README.md) — a standalone offline calculator for two household load plans, battery runtime and target capacity. Includes source, tests and a locally scoped MIT license.
 
+[Download the versioned AUTONOMY OPEN 0.1.0 resources](https://github.com/autonomylife/autonomy/releases/tag/open-v0.1.0) — standalone calculator HTML, blank CSV and calculator license. This release is not the AUTONOMY app.
+
 ## Reference and contribution
 
 - [Resource catalog (JSON)](resources.json) — titles, scope, formats, attribution and stable source links.
