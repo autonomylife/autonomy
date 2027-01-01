@@ -1,0 +1,18 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const path=require("node:path");
+const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
+const ctx=vm.createContext({});
+vm.runInContext(html.match(/<script id="math">([\s\S]*?)<\/script>/)[1],ctx);
+const e=ctx.estimate;
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, String(a)+" != "+String(b));
+test("500 Wh example and two scenarios",()=>{const r=e(500,80,90,8,[{watts:10,a:100,b:100},{watts:10,a:100,b:50},{watts:50,a:50,b:20}]);close(r.energy,360);close(r.a.watts,45);close(r.a.hours,8);close(r.b.hours,14.4);close(r.a.required,500);assert.equal(r.a.meets,true)});
+test("target not met",()=>assert.equal(e(100,100,100,2,[{watts:100,a:100,b:100}]).a.meets,false));
+test("no load",()=>{const r=e(100,100,100,2,[]);assert.equal(r.a.hours,null);assert.equal(r.a.required,0);assert.equal(r.a.meets,null)});
+test("zero usable",()=>{const r=e(100,0,100,2,[{watts:10,a:100,b:0}]);assert.equal(r.a.hours,0);assert.equal(r.a.required,null);assert.equal(r.b.required,0)});
+test("already usable output",()=>close(e(100,100,100,1,[{watts:20,a:100,b:100}]).a.hours,5));
+test("invalid inputs rejected",()=>{for(const args of [[0,80,90,8,[]],[100,101,90,8,[]],[100,80,0,8,[]],[100,80,90,0,[]],[NaN,80,90,8,[]],[100,80,90,8,[{watts:-1,a:100,b:0}]],[100,80,90,8,[{watts:5,a:101,b:0}]],[100,80,90,8,[{watts:5,a:50,b:NaN}]]])assert.throws(()=>e(...args),{name:"RangeError"})});
+test("fractional values",()=>close(e(250,80,90,1,[{watts:1.5,a:50,b:100}]).a.hours,240));
+test("no external source or calls in HTML",()=>{assert.doesNotMatch(html,/<(?:script|link|img)[^>]+(?:src|href)=/i);assert.doesNotMatch(html,/\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage)\s*\(/);assert.match(html,/connect-src 'none'/)});
